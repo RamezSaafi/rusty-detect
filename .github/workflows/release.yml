@@ -25,6 +25,8 @@ jobs:
         shell: bash
     env:
       NAME: rusty-detect-${{ github.ref_name }}-${{ matrix.target }}
+      # Otherwise, it only runs where the Visual C++ runtime is installed.
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
@@ -47,6 +49,9 @@ jobs:
       - run: |
           "$NAME/rusty-detect" --version
           "$NAME/rusty-detect-hook" --version
+          if grep -qai vcruntime "$NAME"/rusty-detect*; then
+            echo "This needs the Visual C++ runtime" && exit 1
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ env.NAME }}
