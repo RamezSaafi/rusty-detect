@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 96" width="440" height="96" role="img" aria-label="rusty-detect">
+  <g fill="none" stroke="#e76624" stroke-width="9" stroke-linecap="round">
+    <circle cx="44" cy="42" r="30"/>
+    <path d="M66 64 L84 82"/>
+  </g>
+  <path fill="#e76624" d="M44 26a10 10 0 0 0-5 18.700L35.500 58h17L49 44.700A10 10 0 0 0 44 26z"/>
+  <text x="108" y="62" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif" font-size="52" font-weight="700" letter-spacing="-1" fill="#efefef">rusty-detect</text>
+</svg>

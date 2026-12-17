@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 314" width="780" height="314" role="img" aria-label="Time to scan. flask: detect-secrets 1.4 s, rusty-detect 0.08 s. django: detect-secrets 10.8 s, rusty-detect 0.25 s. home-assistant: detect-secrets 57.0 s, rusty-detect 1.08 s. kubernetes: detect-secrets 62.9 s, rusty-detect 0.94 s." font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif">
+  <text x="24" y="30" font-size="18" font-weight="600" fill="#191919">Time to scan a whole project</text>
+  <rect x="24" y="48" width="12" height="12" rx="3" fill="#9c9c9c"/>
+  <text x="42" y="59" font-size="13" fill="#666666">detect-secrets</text>
+  <rect x="146" y="48" width="12" height="12" rx="3" fill="#f47230"/>
+  <text x="164" y="59" font-size="13" fill="#666666">rusty-detect</text>
+  <path stroke="#c2c2c2" d="M169.5 84V298"/>
+  <text x="156" y="104" text-anchor="end" font-size="15" font-weight="600" fill="#191919">flask</text>
+  <text x="156" y="121" text-anchor="end" font-size="12" fill="#666666">236 files</text>
+  <path fill="#9c9c9c" d="M170 92h7.0q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-7.0z"/>
+  <text x="189.0" y="103.5" font-size="13" fill="#191919">1.4 s</text>
+  <path fill="#f47230" d="M170 108h1.0q1.0 0 1.0 1.0v12.0q0 1.0 -1.0 1.0h-1.0z"/>
+  <text x="180.0" y="119.5" font-size="13" fill="#191919">0.08 s</text>
+  <text x="156" y="158" text-anchor="end" font-size="15" font-weight="600" fill="#191919">django</text>
+  <text x="156" y="175" text-anchor="end" font-size="12" fill="#666666">7,109 files</text>
+  <path fill="#9c9c9c" d="M170 146h82.4q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-82.4z"/>
+  <text x="264.4" y="157.5" font-size="13" fill="#191919">10.8 s</text>
+  <path fill="#f47230" d="M170 162h1.0q1.0 0 1.0 1.0v12.0q0 1.0 -1.0 1.0h-1.0z"/>
+  <text x="180.0" y="173.5" font-size="13" fill="#191919">0.25 s</text>
+  <text x="156" y="212" text-anchor="end" font-size="15" font-weight="600" fill="#191919">home-assistant</text>
+  <text x="156" y="229" text-anchor="end" font-size="12" fill="#666666">31,845 files</text>
+  <path fill="#9c9c9c" d="M170 200h452.0q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-452.0z"/>
+  <text x="634.0" y="211.5" font-size="13" fill="#191919">57.0 s</text>
+  <path fill="#f47230" d="M170 216h4.6q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-4.6z"/>
+  <text x="186.6" y="227.5" font-size="13" fill="#191919">1.1 s</text>
+  <text x="156" y="266" text-anchor="end" font-size="15" font-weight="600" fill="#191919">kubernetes</text>
+  <text x="156" y="283" text-anchor="end" font-size="12" fill="#666666">32,124 files</text>
+  <path fill="#9c9c9c" d="M170 254h499.2q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-499.2z"/>
+  <text x="681.2" y="265.5" font-size="13" fill="#191919">62.9 s</text>
+  <path fill="#f47230" d="M170 270h3.8q3.8 0 3.8 3.8v6.5q0 3.8 -3.8 3.8h-3.8z"/>
+  <text x="185.5" y="281.5" font-size="13" fill="#191919">0.94 s</text>
+</svg>
