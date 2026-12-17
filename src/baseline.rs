@@ -145,7 +145,8 @@ pub struct Baseline {
 
 impl Baseline {
     pub fn load(path: &str) -> Result<Baseline, String> {
-        let text = std::fs::read_to_string(path).map_err(|_| "Unable to read baseline.")?;
+        let bytes = std::fs::read(path).map_err(|_| "Unable to read baseline.")?;
+        let text = decode(&bytes).ok_or("Unable to read baseline.")?;
         let root: Value = serde_json::from_str(&text).map_err(|_| "Unable to read baseline.")?;
         Self::parse(&root).ok_or("Invalid baseline.")?
     }
@@ -179,6 +180,21 @@ impl Baseline {
             secrets.insert(file, parsed);
         }
         Some(Ok(Baseline { version, settings, secrets }))
+    }
+}
+
+/// Windows PowerShell saves what `>` redirects as UTF-16, or as UTF-8 with a byte order mark.
+fn decode(bytes: &[u8]) -> Option<String> {
+    let utf16 = |bytes: &[u8], unit: fn([u8; 2]) -> u16| {
+        let units: Vec<u16> =
+            bytes.chunks(2).map(|c| Some(unit(c.try_into().ok()?))).collect::<Option<_>>()?;
+        String::from_utf16(&units).ok()
+    };
+    match bytes {
+        [0xff, 0xfe, rest @ ..] => utf16(rest, u16::from_le_bytes),
+        [0xfe, 0xff, rest @ ..] => utf16(rest, u16::from_be_bytes),
+        [0xef, 0xbb, 0xbf, rest @ ..] => String::from_utf8(rest.to_vec()).ok(),
+        _ => String::from_utf8(bytes.to_vec()).ok(),
     }
 }
 
@@ -331,6 +347,17 @@ mod tests {
         assert_eq!(at(0), "1970-01-01T00:00:00Z");
         assert_eq!(at(951_782_400), "2000-02-29T00:00:00Z");
         assert_eq!(at(1_735_689_599), "2024-12-31T23:59:59Z");
+    }
+
+    #[test]
+    fn decodes_powershell_output() {
+        let text = Some("{é}".to_string());
+        assert_eq!(decode("{é}".as_bytes()), text);
+        assert_eq!(decode(b"\xef\xbb\xbf{\xc3\xa9}"), text);
+        assert_eq!(decode(b"\xff\xfe{\0\xe9\0}\0"), text);
+        assert_eq!(decode(b"\xfe\xff\0{\0\xe9\0}"), text);
+        assert_eq!(decode(b"\xff\xfe{\0}"), None);
+        assert_eq!(decode(b"\xff{}"), None);
     }
 
     #[test]

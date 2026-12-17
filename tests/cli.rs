@@ -353,3 +353,23 @@ fn old_baselines_gain_newer_default_filters() {
     assert_eq!(updated["version"], "1.5.0");
     assert!(updated["filters_used"].to_string().contains("is_lock_file"));
 }
+
+#[test]
+fn baselines_redirected_by_powershell() {
+    let repo = Repo::with_baseline("powershell");
+    let text = fs::read_to_string(repo.0.join("base.json")).unwrap();
+    let utf8 = [b"\xef\xbb\xbf", text.as_bytes()].concat();
+    let utf16: Vec<u8> = "\u{feff}"
+        .encode_utf16()
+        .chain(text.replace('\n', "\r\n").encode_utf16())
+        .flat_map(u16::to_le_bytes)
+        .collect();
+    for bytes in [utf8, utf16] {
+        fs::write(repo.0.join("base.json"), bytes).unwrap();
+        repo.git(&["add", "."]);
+        assert!(repo.hook(&["--baseline", "base.json", "a.py"]).status.success());
+        assert!(repo.run("audit", &["--stats", "base.json"]).status.success());
+        assert!(repo.scan(&["--baseline", "base.json"]).status.success());
+        assert_eq!(repo.read_json("base.json")["results"]["a.py"].as_array().unwrap().len(), 1);
+    }
+}

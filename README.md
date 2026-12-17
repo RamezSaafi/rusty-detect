@@ -63,13 +63,19 @@ is slower, as it waits for the disk.
 
 ### 1. Install
 
-You need [Rust](https://rustup.rs) 1.85 or newer, and `git`. Then run:
+You need `git`, and one of these:
+
+**A download**, from the [latest release](https://github.com/RamezSaafi/rusty-detect/releases/latest),
+for Linux, macOS or Windows. Unpack it, and move `rusty-detect` and `rusty-detect-hook` to a folder
+in your `PATH`.
+
+**Or [Rust](https://rustup.rs)** 1.85 or newer, which builds it in about a minute:
 
 ```sh
 cargo install --locked --git https://github.com/RamezSaafi/rusty-detect
 ```
 
-This takes about a minute. Check that it worked with `rusty-detect --version`.
+Check that it worked with `rusty-detect --version`.
 
 ### 2. Record what's already there
 
@@ -82,12 +88,6 @@ rusty-detect scan > .secrets.baseline
 This file is your **baseline**: a list of the secrets found so far. It holds hashes rather than
 the secrets themselves, so commit it along with your code. From now on, only secrets that
 aren't in it will stop you.
-
-> [!IMPORTANT]
-> In Windows PowerShell, use this instead, as `>` saves the file in a format that can't be read back:
-> ```powershell
-> cmd /c "rusty-detect scan > .secrets.baseline"
-> ```
 
 > [!NOTE]
 > Some kinds of secrets are checked with the service they belong to, such as AWS or Slack, to
@@ -117,7 +117,7 @@ Install [pre-commit](https://pre-commit.com), and add this to `.pre-commit-confi
 ```yaml
 repos:
   - repo: https://github.com/RamezSaafi/rusty-detect
-    rev: v0.1.0
+    rev: v0.1.1
     hooks:
       - id: rusty-detect
         args: ['--baseline', '.secrets.baseline']
@@ -198,7 +198,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: cargo install --locked --git https://github.com/RamezSaafi/rusty-detect --tag v0.1.0
+      - run: cargo install --locked --git https://github.com/RamezSaafi/rusty-detect --tag v0.1.1
       - run: git ls-files -z | xargs -0 rusty-detect-hook --baseline .secrets.baseline
 ```
 
@@ -259,6 +259,7 @@ same. You can go back at any time, as the baseline works with both.
 - `--sarif`, for code scanning tools.
 - Files with non-ASCII names are scanned, rather than skipped.
 - On Windows, files are read as UTF-8, so many are no longer skipped.
+- Baselines made with `>` in Windows PowerShell can be read.
 - A scan fails if git can't list the files, rather than reporting that all is well.
 - A secret isn't dismissed because the service that would check it is down.
 - `scan` works in a subdirectory of a repository, and `--only-allowlisted` copes with empty
@@ -303,17 +304,21 @@ To turn this off, add `-n` (`--no-verify`) to `scan` and `history`, and `'--no-v
 
 ### `rusty-detect` isn't found after installing
 
-Cargo puts it in `~/.cargo/bin`, or `%USERPROFILE%\.cargo\bin` on Windows. Open a new terminal, and
+With Rust, it's in `~/.cargo/bin`, or `%USERPROFILE%\.cargo\bin` on Windows. Open a new terminal, and
 if that doesn't help, add this folder to your `PATH`.
+
+### macOS won't open the download
+
+The programs aren't signed with an Apple certificate, so macOS may block them. To allow them, run
+this where you unpacked them:
+
+```sh
+xattr -d com.apple.quarantine rusty-detect rusty-detect-hook
+```
 
 ### It says "not a git repository"
 
 By default, only files tracked by git are scanned. Run it inside a repository, or add `--all-files`.
-
-### It says "Unable to read baseline"
-
-The baseline was probably made with `>` in Windows PowerShell, which changes its encoding. Make it
-again with `cmd /c "rusty-detect scan > .secrets.baseline"`.
 
 ### A new file isn't scanned
 
