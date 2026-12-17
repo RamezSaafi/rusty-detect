@@ -26,7 +26,7 @@ jobs:
     env:
       NAME: rusty-detect-${{ github.ref_name }}-${{ matrix.target }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
       # For the allocator, which is written in C.
       - if: contains(matrix.target, 'musl')
@@ -44,7 +44,7 @@ jobs:
             cp rusty-detect rusty-detect-hook "$OLDPWD/$NAME"
             cd - && tar czf "$NAME.tar.gz" "$NAME"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ env.NAME }}
           path: |
@@ -55,7 +55,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           merge-multiple: true
       - run: sha256sum rusty-detect-* > SHA256SUMS

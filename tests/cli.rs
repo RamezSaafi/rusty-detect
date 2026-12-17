@@ -282,7 +282,9 @@ fn sarif() {
 #[test]
 fn scanning_fails_without_git() {
     let repo = Repo::new("nogit");
-    repo.write(".git/HEAD", "broken");
+    // Without this file, git would go on to look for a repository in the parent directories.
+    fs::remove_dir_all(repo.0.join(".git")).unwrap();
+    repo.write(".git", "gitdir: nowhere");
     for command in ["scan", "history"] {
         let out = repo.run(command, &["-n"]);
         assert_eq!((out.status.code(), out.stdout.is_empty()), (Some(1), true));
