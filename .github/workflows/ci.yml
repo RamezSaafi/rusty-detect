@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
+      - run: cargo +stable fmt --check
+      - run: cargo +stable clippy --locked --all-targets -- -D warnings
+      - run: cargo +stable test --locked
+      - run: cargo +stable build --locked --release
+
+      # Compares with the original on this system, using real projects.
+      - run: pip install detect-secrets==1.5.0
+      - run: |
+          git clone -q --depth 1 --branch 3.1.0 https://github.com/pallets/flask ../flask
+          git clone -q --depth 1 --branch 5.1 https://github.com/django/django ../django
+          git clone -q --depth 1 --branch v1.5.0 https://github.com/Yelp/detect-secrets ../detect-secrets
+      - run: python tests/compare.py target/release ../flask ../django ../detect-secrets

@@ -1,0 +1,6 @@
+- id: rusty-detect
+  name: Detect secrets
+  description: Finds secrets that aren't in the baseline.
+  entry: rusty-detect-hook
+  language: rust
+  files: .*

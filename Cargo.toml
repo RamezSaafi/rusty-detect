@@ -1,0 +1,45 @@
+[package]
+name = "rusty-detect"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "A fast, baseline-compatible reimplementation of Yelp's detect-secrets"
+license = "Apache-2.0"
+repository = "https://github.com/RamezSaafi/rusty-detect"
+readme = "README.md"
+keywords = ["secrets", "security", "scanner", "pre-commit", "detect-secrets"]
+categories = ["command-line-utilities", "development-tools"]
+
+[lib]
+name = "rusty_detect"
+
+[[bin]]
+name = "rusty-detect"
+path = "src/bin/rusty-detect.rs"
+
+[[bin]]
+name = "rusty-detect-hook"
+path = "src/bin/rusty-detect-hook.rs"
+
+[dependencies]
+aho-corasick = "1"
+clap = { version = "4", default-features = false, features = ["derive", "std", "help", "usage", "error-context", "suggestions"] }
+fancy-regex = "0.14"
+hmac = "0.12"
+memchr = "2"
+rayon = "1"
+regex = "1"
+serde = { version = "1", default-features = false }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha1 = "0.10"
+sha2 = "0.10"
+
+# musl's own allocator makes threads wait for each other.
+[target.'cfg(target_env = "musl")'.dependencies]
+mimalloc = { version = "0.1", default-features = false }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

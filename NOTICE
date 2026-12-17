@@ -1,0 +1,24 @@
+rusty-detect
+Licensed under the Apache License, Version 2.0.
+
+This project reimplements, in Rust, the behaviour of the software below. Detection
+patterns, heuristics and the baseline format are derived from detect-secrets.
+
+* detect-secrets, Copyright Yelp, Inc.
+  Apache License 2.0. https://github.com/Yelp/detect-secrets
+
+* gibberish-detector, Copyright (c) Aaron Loo
+  MIT License. https://github.com/domanchi/gibberish-detector
+  src/gibberish.rs follows its scoring. src/rfc.model is the model detect-secrets ships.
+
+* PyYAML, Copyright (c) 2017-2021 Ingy döt Net, Copyright (c) 2006-2016 Kirill Simonov
+  MIT License. https://github.com/yaml/pyyaml
+  src/yaml.rs follows its scanner, parser and constructor.
+
+* CPython's configparser, Copyright (c) Python Software Foundation
+  PSF License Version 2. https://github.com/python/cpython
+  src/ini.rs follows its parsing rules.
+
+* pre-commit-hooks, Copyright (c) 2014 pre-commit dev team
+  MIT License. https://github.com/pre-commit/pre-commit-hooks
+  Source of the list of private key headers.
