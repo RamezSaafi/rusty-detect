@@ -313,8 +313,28 @@ pub fn read_text(filename: &str) -> std::io::Result<Option<String>> {
     Ok(decode(std::fs::read(filename)?))
 }
 
+/// Reads UTF-8. On Windows, other text is taken for cp1252, its traditional encoding there.
 fn decode(content: Vec<u8>) -> Option<String> {
-    String::from_utf8(content).ok().map(universal_newlines)
+    let text = match String::from_utf8(content) {
+        Ok(text) => text,
+        Err(e) if cfg!(windows) => decode_cp1252(e.as_bytes())?,
+        Err(_) => return None,
+    };
+    Some(universal_newlines(text))
+}
+
+/// `None` for bytes that cp1252 doesn't define, and for control characters, which binary
+/// files are full of.
+fn decode_cp1252(content: &[u8]) -> Option<String> {
+    /// 0x80 to 0x9f, with NUL for those undefined. The rest is the same as in Unicode.
+    const SPECIAL: &str = "€\0‚ƒ„…†‡ˆ‰Š‹Œ\0Ž\0\0‘’“”•–—˜™š›œ\0žŸ";
+    let decode = |&b: &u8| match b {
+        b'\t'..=b'\r' => Some(b as char),
+        0..=0x1f | 0x7f => None,
+        0x80..=0x9f => SPECIAL.chars().nth(b as usize - 0x80).filter(|&c| c != '\0'),
+        _ => Some(b as char),
+    };
+    content.iter().map(decode).collect()
 }
 
 /// INI files parse as INI, YAML as YAML, and everything else is scanned as is.
@@ -571,6 +591,19 @@ mod tests {
     #[test]
     fn spaces_as_python_sees_them() {
         assert_eq!(scan("a.js", "password\x1c = \x1f'AbC123xyz987'\n").len(), 1);
+    }
+
+    #[test]
+    fn text_that_is_not_utf8() {
+        let text = |bytes: &[u8]| decode_cp1252(bytes);
+        assert_eq!(text(b"caf\xe9\r\n\x80 \x9f").as_deref(), Some("café\r\n€ Ÿ"));
+        assert_eq!(text(b"\x81"), None);
+        assert_eq!(text(b"PK\x03\x04\xe9"), None);
+        assert_eq!(text(b"\xff\xfea\0"), None);
+
+        assert_eq!(decode("café".into()).as_deref(), Some("café"));
+        let want = cfg!(windows).then_some("café\n");
+        assert_eq!(decode(b"caf\xe9\r\n".to_vec()).as_deref(), want);
     }
 
     #[test]

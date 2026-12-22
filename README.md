@@ -7,7 +7,7 @@
 
 **Keep passwords, API keys and tokens out of your git repository.**
 
-A drop-in replacement for [detect-secrets](https://github.com/Yelp/detect-secrets) that scans 16 to 150 times faster.
+A drop-in replacement for [detect-secrets](https://github.com/Yelp/detect-secrets) that scans whole projects 16 to 67 times faster.
 
 [![Tests](https://github.com/RamezSaafi/rusty-detect/actions/workflows/ci.yml/badge.svg)](https://github.com/RamezSaafi/rusty-detect/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
@@ -258,7 +258,8 @@ same. You can go back at any time, as the baseline works with both.
 - `history`, to search past commits. All 53,000 of django's take 6 seconds.
 - `--sarif`, for code scanning tools.
 - Files with non-ASCII names are scanned, rather than skipped.
-- On Windows, files are read as UTF-8, so many are no longer skipped.
+- On Windows, files are read as UTF-8, so many are no longer skipped. detect-secrets uses the
+  system's encoding there, and says nothing about files it can't read.
 - Baselines made with `>` in Windows PowerShell can be read.
 - A scan fails if git can't list the files, rather than reporting that all is well.
 - A secret isn't dismissed because the service that would check it is down.
@@ -267,6 +268,10 @@ same. You can go back at any time, as the baseline works with both.
 
 **What's different**
 
+- On Windows, expect more findings than before, from the files that used to be skipped. Set
+  `PYTHONUTF8=1` for detect-secrets to get the same ones from it.
+- Files that aren't UTF-8 are skipped, as detect-secrets does where UTF-8 is the default. On
+  Windows, they're read as cp1252 instead if they look like text.
 - `-C` reports paths relative to the directory it's given.
 - The gibberish filter is only on if you use `--gibberish-limit` or `--gibberish-model`.
   detect-secrets turns it on if its optional dependency is installed.
@@ -279,10 +284,11 @@ They were compared with detect-secrets 1.5.0 on flask, django, kubernetes, home-
 ansible, gitleaks and detect-secrets itself, on 10,000 generated files, and on about 280,000
 files from those projects damaged at random. Each was scanned with default settings and with limits low
 enough to give up to 689,000 findings. Apart from the non-ASCII file names mentioned above, the
-results were the same.
+results were the same. That was before cp1252 files were read on Windows, which can add findings
+there.
 
 Part of this is repeated on Linux, macOS and Windows for every change. To do it for a project of
-yours, with detect-secrets installed:
+yours, with detect-secrets installed (the script runs it in Python's UTF-8 mode, `PYTHONUTF8=1`):
 
 ```sh
 cargo build --release

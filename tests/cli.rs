@@ -100,6 +100,21 @@ fn deleted_files_are_skipped() {
 }
 
 #[test]
+fn files_in_the_windows_encoding() {
+    let repo = Repo::new("cp1252");
+    fs::write(repo.0.join("a.py"), b"# caf\xe9\npassword = 'hunter2'\n").unwrap();
+    fs::write(repo.0.join("binary"), b"\0\xe9\npassword = 'hunter2'\n").unwrap();
+    repo.git(&["add", "."]);
+    let found = json(&repo.scan(&[]));
+    let files: Vec<_> = found["results"].as_object().unwrap().keys().collect();
+    // Elsewhere, detect-secrets skips such a file as well.
+    assert_eq!(files, if cfg!(windows) { vec!["a.py"] } else { vec![] });
+    if cfg!(windows) {
+        assert_eq!(found["results"]["a.py"][0]["line_number"], 2);
+    }
+}
+
+#[test]
 fn hook_blocks_new_secrets() {
     let repo = Repo::with_baseline("new-secret");
     repo.write("b.py", "secret = 'brandnew1'\n");
