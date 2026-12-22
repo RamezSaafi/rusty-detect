@@ -117,7 +117,7 @@ Install [pre-commit](https://pre-commit.com), and add this to `.pre-commit-confi
 ```yaml
 repos:
   - repo: https://github.com/RamezSaafi/rusty-detect
-    rev: v0.1.2
+    rev: v0.1.3
     hooks:
       - id: rusty-detect
         args: ['--baseline', '.secrets.baseline']
@@ -198,7 +198,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: cargo install --locked --git https://github.com/RamezSaafi/rusty-detect --tag v0.1.2
+      - run: cargo install --locked --git https://github.com/RamezSaafi/rusty-detect --tag v0.1.3
       - run: git ls-files -z | xargs -0 rusty-detect-hook --baseline .secrets.baseline
 ```
 
